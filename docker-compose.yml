@@ -1,0 +1,41 @@
+# MuestraTrack: Oracle Free + aplicacion (backend y frontend juntos).
+#   docker compose up -d --build     -> levanta todo (la primera vez tarda varios minutos)
+#   docker compose up -d oracle      -> solo la base, para programar con mvn y npm
+#   docker compose down              -> apaga (los datos se conservan en el volumen)
+#   docker compose down -v           -> apaga y borra la base (vuelve a cargar los datos de prueba)
+
+services:
+  oracle:
+    image: gvenzl/oracle-free:23-slim-faststart
+    container_name: muestratrack-oracle
+    environment:
+      ORACLE_PASSWORD: oracle123
+      APP_USER: muestratrack
+      APP_USER_PASSWORD: muestratrack123
+    ports:
+      - "1521:1521"
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 40
+      start_period: 30s
+
+  app:
+    build: .
+    container_name: muestratrack-app
+    depends_on:
+      oracle:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: oracle
+      DB_URL: jdbc:oracle:thin:@//oracle:1521/FREEPDB1
+      DB_USER: muestratrack
+      DB_PASSWORD: muestratrack123
+    ports:
+      - "8080:8080"
+
+volumes:
+  oracle-data:

@@ -1,0 +1,14 @@
+# Java / Maven
+backend/target/
+*.class
+# Node
+frontend/node_modules/
+frontend/dist/
+# Frontend compilado dentro del backend (lo genera el Dockerfile)
+backend/src/main/resources/static/
+# IDE y sistema
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
